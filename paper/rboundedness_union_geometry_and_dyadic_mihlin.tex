@@ -1,0 +1,439 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1in]{geometry}
+\usepackage{amssymb,mathtools}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xurl}
+\usepackage[hidelinks,pdfusetitle]{hyperref}
+\hypersetup{pdftitle={Unions of R-bounded families, rank-one operators, and an explicit constant in the operator-valued Mihlin theorem on the circle}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\lean}[1]{\nolinkurl{#1}}
+\newcommand{\leannote}[1]{\par\smallskip\noindent{\footnotesize Lean: #1.\par}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\T}{\mathbb{T}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\calT}{\mathcal{T}}
+\newcommand{\calL}{\mathcal{L}}
+\newcommand{\Rb}{\mathcal{R}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\norm}[1]{\lVert#1\rVert}
+\newcommand{\Norm}[1]{\Bigl\lVert#1\Bigr\rVert}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\ip}[1]{\langle#1\rangle}
+
+\title[Unions of $R$-bounded families and Mihlin multipliers]{Unions of $R$-bounded families, rank-one operators, and an explicit constant in the operator-valued Mihlin theorem on the circle}
+\author{Dmitry Serikov}
+\address{}
+\email{dmitry.serikoff@gmail.com}
+\subjclass[2020]{Primary 42A45; Secondary 46B09, 46B20, 47B80}
+\keywords{$R$-boundedness, $\gamma$-boundedness, type and cotype, Fourier multipliers, dyadic martingale differences, Lean 4}
+\date{December 2026}
+
+\begin{document}
+\setlength{\emergencystretch}{3em}
+\begin{abstract}
+We give self-contained proofs, verified in Lean~4, of three groups of results on random boundedness of operator families, with exact or explicit constants. The first is van Gaans' estimate for arbitrary, possibly infinite, unions in terms of type and cotype. The second concerns Gaussian bounds. We prove the known identity that the $\gamma_2$-bound of the unit ball of $\calL(X,Y)$, and already that of its rank-one part, is exactly the product of the Gaussian type~$2$ constant of $Y$ and the Gaussian cotype~$2$ constant of $X$. By the method of Kwapień, Veraar and Weis, the coordinate functionals on the real space $\ell^\infty_n$ have $\gamma_2$-bound exactly $\sqrt n\,(\E\max_{k\le n} g_k^2)^{-1/2}$, whereas on the complex space, with unimodular random signs, their $R_2$-bound is $\sqrt n$. The third is a Marcinkiewicz--Mihlin theorem for operator-valued multipliers on the circle with the constant $22.2\,S\,h\,B\,B'M+\norm{m(0)}$, where $M$ is an $R$-bound, $S$ measures the variation on dyadic blocks, $h$ is the norm of the conjugation operator on $X$ or on $Y$, and $B,B'$ are the constants of randomised dyadic martingale differences in $X$ and $Y^*$. The theorem depends on the parameters $h,B,B'$; for Hilbert spaces and $p=2$ we prove that they are at most $1$. The number $22.2=2\cdot11.1$ comes from the bounded-variation norm of the squared reciprocal of the symbol of the averaged Haar projections, which is approximately $11.01$.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+A family $\calT$ of bounded operators from $X$ to $Y$ is $R$-bounded if
+\[
+\Norm{\sum_i\eps_iT_ix_i}_{L^p(\Omega;Y)}\le C\Norm{\sum_i\eps_ix_i}_{L^q(\Omega;X)}
+\]
+for all finite sequences $T_i\in\calT$, $x_i\in X$, where $(\eps_i)$ are independent random signs, real or unimodular; it is $\gamma$-bounded if the signs are replaced by independent standard Gaussian variables. The notion governs operator-valued Fourier multipliers and maximal regularity \cite{Weis,ClementPruss,ArendtBu,HNVW1,HNVW2}. This paper collects quantitative statements for which we could give short proofs with exact or explicit constants, and which have been verified completely in the proof assistant Lean.
+
+\subsection*{Conventions}
+In the sections on $R$-boundedness the scalars are complex and $(\eps_i)$ is a Steinhaus sequence, that is, the $\eps_i$ are independent and uniformly distributed on the unit circle. We write $\Rb_{p,q}(\calT)\in[0,\infty]$ for the least constant above and $\Rb_p=\Rb_{p,p}$. In the sections on $\gamma$-boundedness the scalars are real and all Gaussian norms are taken in $L^2$; the least constant is $\gamma_2(\calT)$. The operators there are real-linear.
+
+If real signs $\pm1$ are used instead of unimodular ones, the constants change by bounded factors. Let $\Rb^{\pm}_{p,q}$ be the constant for real signs, with the same complex spaces, and let $p\le q$. Since $(\eps_i)$ and $(r_i\eps_i)$ have the same law if $(r_i)$ are independent real signs, we have $\Rb_{p,q}\le\Rb^\pm_{p,q}$ by conditioning on $(\eps_i)$, and in the same way the type and cotype constants for unimodular signs are at most those for real signs. In the other direction we have $\norm{\sum r_ix_i}_{L^p}\le\frac\pi2\norm{\sum(\operatorname{Re}\eps_i)x_i}_{L^p}\le\frac\pi2\norm{\sum\eps_ix_i}_{L^p}$: the first inequality holds because $\operatorname{Re}\eps_i$ has the law of $r_i\abs{\operatorname{Re}\eps_i}$ and $\E\abs{\operatorname{Re}\eps_i}=\frac2\pi$, the second because $\operatorname{Re}\eps_i=\frac12(\eps_i+\overline{\eps_i})$ and $(\overline{\eps_i})$ has the law of $(\eps_i)$. Moreover $\norm{\sum\eps_ix_i}_{L^p}\le\frac\pi2\norm{\sum r_ix_i}_{L^p}$. Indeed, if $\varphi$ is uniformly distributed on $[0,2\pi]$, then $e^{i\theta}=\frac\pi2\,\E_\varphi\bigl[\sgn(\cos(\theta-\varphi))\,e^{i\varphi}\bigr]$; one writes the coefficients of $\sum r_i\eps_ix_i$ in this form for fixed $(\eps_i)$, and uses that multiplication by fixed real signs does not change the law of $(r_i)$. Hence $\Rb_{p,q}\le\Rb^\pm_{p,q}\le(\frac\pi2)^2\Rb_{p,q}$. Statements below with exact constants refer to unimodular signs unless the contrary is said. This comparison is not part of the formalisation.
+
+\subsection*{Results}
+Let $\tau_{p,Y}$ be the least constant in $\norm{\sum\eps_iy_i}_{L^p}\le\tau(\sum\norm{y_i}^p)^{1/p}$ and $c_{q,X}$ that in $(\sum\norm{x_i}^q)^{1/q}\le c\,\norm{\sum\eps_ix_i}_{L^q}$. The first result is Theorem~\ref{thm:union}: for a family $(\calT_k)_{k\in K}$ of sets of operators with an arbitrary index set $K$, and with $1/r=1/p-1/q$,
+\[
+\Rb_{p,q}\Bigl(\bigcup_{k\in K}\calT_k\Bigr)\le\tau_{p,Y}\,c_{q,X}\Bigl(\sum_{k\in K}\Rb_p(\calT_k)^r\Bigr)^{1/r}.
+\]
+For $q=\infty$ one has $r=p$, no cotype constant is needed, and the exponent $p$ may be taken on both sides, that is, $\Rb_p(\bigcup_k\calT_k)\le\tau_{p,Y}\bigl(\sum_k\Rb_p(\calT_k)^p\bigr)^{1/p}$. This estimate is due to van Gaans \cite{vanGaans}; see also \cite[Proposition~8.1.20]{HNVW2}, which we cite as it is quoted in \cite[Section~3]{DLV}. The preprint \cite{DLV} is used here only for this quotation; its results and open problems on multipliers of bounded $s$-variation are not treated. In the form above, for $1\le p\le2\le q\le\infty$ and with the exponent $p$ on both sides for $q=\infty$, the estimate is also stated as a target in the roadmap \cite[\S1.3]{TauCetiR} described below, together with the order of the steps of the proof: a second randomisation over the blocks, type, H\"older's inequality, cotype. The normalisation used here is as follows: the signs are unimodular, the type constant is taken at the moment $p$, the cotype constant at the moment $q$, and the bounds of the families $\calT_k$ at the moment $p$ on both sides. By the comparison above, passing to real signs changes each of these quantities by a factor which is at most a power of $\pi/2$; passing to other moments costs the constants of the Kahane--Khintchine inequalities. We include the short proof in order to have the constant explicitly.
+
+The second group is Theorems~\ref{thm:rankone} and \ref{thm:coordgauss}. That uniform boundedness implies $\gamma$-boundedness exactly under type~$2$ of $Y$ and cotype~$2$ of $X$ is well known, and so is the use of rank-one operators for the necessity. The equality of constants in Theorem~\ref{thm:rankone} is not new either. It is stated, with the same test vectors and the same summation first in rows or first in columns, in the public roadmap of E.~Lorist for a formalisation of the theory of $R$-boundedness in the library TauCeti \cite[\S2.1]{TauCetiR}, which refers for it to \cite[8.6.3, pp.~236--237]{HNVW2}. We take this reference from the roadmap and have not consulted the monograph itself. We give a complete proof and its formal verification. For the coordinate functionals on $\ell^\infty_n$, Kwapień, Veraar and Weis \cite[Section~3]{KVW} proved
+\begin{equation}\label{eq:kvw}
+\sqrt{\frac{n}{2\log(2n)}}\le\gamma\text{-bound}\le4\sqrt{\frac{n}{\log n}}
+\end{equation}
+and $\Rb_2(\{a_ke_k^*\})=\norm a_{\ell^2}$, and used this to show that $\gamma$-boundedness does not imply $R$-boundedness in spaces without finite cotype. Our proof of the upper estimate is theirs \cite[proof of Lemma~3.4]{KVW}, with one change: their Lemma~3.2, whose constant they note is not optimal, is replaced by an averaging over permutations of the weights. This averaging, and the elementary lower estimate of $\E\max_kg_k^2$ used in Proposition~\ref{prop:max}, are indicated in \cite[\S2.2]{TauCetiR}, where the bounds $\sqrt{n/(4\log(2n))}$ and $\sqrt{10n/\log n}$ are given; we average over cyclic permutations only. For equal weights the argument gives the exact value of $\gamma_2$, and two-sided estimates follow by bounding $\E\max_kg_k^2$. The upper estimate obtained in this way has the constant $2$ in place of $4$; our lower estimate is slightly weaker than \eqref{eq:kvw}.
+
+The third result is Theorem~\ref{thm:mihlin}. The qualitative theorem is due to Weis \cite{Weis} on the line and to Arendt and Bu \cite{ArendtBu} on the circle, and the necessity of $R$-boundedness is due to Clément and Prüss \cite{ClementPruss}. We follow the scheme of \cite[Chapter~5]{HNVW1}, as it is described in the roadmap \cite[\S\S1.2, 3.1, 3.3]{TauCetiH}, with references to Lemmas 5.3.21--5.3.23 and Theorem 5.3.18 of the monograph; for the averaging over translated dyadic systems see also \cite{Petermichl}. Projections onto intervals of frequencies are bounded by the conjugation operator, a function of bounded variation is a mixture of step functions, and the dyadic blocks are separated by averaged Haar projections. The averaged projection has the symbol
+\begin{equation}\label{eq:psi}
+\psi(t)=\frac{\sin^4(\pi t/2)}{(\pi t/2)^2},
+\end{equation}
+which is also used in \cite{TauCeti} (file \nolinkurl{TauCeti/Analysis/Fourier/Haar/Reciprocal.lean}). We estimate one step more carefully. The symbol takes the same value $4/\pi^2$ at $t=\tfrac12$ and $t=1$. The function $1/\psi$ decreases and then increases between these points, so that its variation, and that of $1/\psi^2$, is known exactly. Since the bilinear form contains $\psi^2$ and not two separate factors, one needs only the bounded-variation norm of $1/\psi^2$, which is smaller than $11.1$, and not the square of the norm of $1/\psi$, which is about $12.91$; in \cite[\S\S3.1, 3.3]{TauCetiH} the sum $\sup\abs{1/\psi}+\sup\abs{(1/\psi)'}$ is bounded by $\pi^2/4+2\pi<9$ and enters squared as $81$.
+
+The constant $22.2$ has to be read with the following normalisations. The multipliers act on the circle, with characters $e^{2\pi ikx}$, and the factor $2$ in $22.2=2\cdot11.1$ accounts for the positive and the negative frequencies. The $R$-bound is taken with unimodular signs and with the exponent $p$ on both sides. The constants $B,B'$ are those of the randomised inequality \eqref{eq:haar}, which are at most the UMD constants, and $h$ is the norm of the multiplier $\sgn k$ on trigonometric polynomials. Explicit rounded constants in terms of $h=\min(h_{p,X},h_{p,Y})$ and the UMD constants $\beta_{p,X}$, $\beta_{p,Y}$ are stated in \cite[\S\S3.3--3.4]{TauCetiH}: $400\,h\,\beta_{p,X}\beta_{p,Y}$ on the line in dimension one (from $324$, referring to \cite[Theorem~5.3.18]{HNVW1}, within the general $100\cdot8^d$ scheme), $400\,h\,\beta_{p,X}\beta_{p,Y}$ on the circle for multipliers constant on dyadic blocks (referring to \cite[Theorem~5.7.10(1)]{HNVW1}, the closest analogue of Theorem~\ref{thm:mihlin}(i) with $S=1$, where our constant is $22.2$), and $800\,h\,\beta_{p,X}\beta_{p,Y}$ on the circle for Marcinkiewicz multipliers (referring to \cite[Theorems~5.7.9 and~5.7.11]{HNVW1}). The latter is multiplied by the sum $D$ of the $R$-bounds of $\{m(k):k\in\Z\}$ and of the weighted differences. In these terms Theorem~\ref{thm:mihlin}(ii) gives the bound $\bigl(22.2(1+\log2)\,h\,\beta_{p,X}\beta_{p,Y}+1\bigr)D$, where $22.2(1+\log2)<37.6$ and the UMD constants are taken for transforms by unimodular scalars. We know the constants of the monograph only from the roadmap, whose UMD constants may be normalised differently, and its numbers are rounded; the smaller number obtained here is the effect of the estimate of $1/\psi^2$ and of working on the circle directly, not of a different method. We do not claim that it is optimal.
+
+\subsection*{Formal verification}
+The public library Tau~Ceti \cite{TauCeti} is under active development on the same topics. As of 22~December~2026 (revision \texttt{a89e8de}), it already contains formal proofs of the rules for sums, products, convex hulls and weak limits of $R$-bounded families, the bound by type and cotype constants, the characterisation of uniform boundedness by rank-one operators with a fixed functional or vector, the necessity of $R$-boundedness for multipliers on $\R^d$, the union estimate of Theorem~\ref{thm:union} in greater generality (any random law, including Gaussian; PR~\#64937, merged 22~December~2026), the identity $\Rb_2(\{a_ke_k^*\})=\norm a_{\ell^2}$ of Theorem~\ref{thm:coordrad} (PR~\#65037, merged 22~December~2026), and bounds for $1/\psi$, $(1/\psi)'$ and the Mihlin ingredients on $\R^d$; a pull request for the rank-one ball identity of Theorem~\ref{thm:rankone} (PR~\#65096, opened 21~December~2026) and pull requests assembling the multiplier theorem were also open. We do not claim priority over Tau~Ceti for Theorems~\ref{thm:union}, \ref{thm:rankone} or~\ref{thm:coordrad}. At that revision we did not find in Tau~Ceti the exact Gaussian bound and two-sided logarithmic estimates for coordinate functionals on $\ell^\infty_n$ (Theorem~\ref{thm:coordgauss} and Proposition~\ref{prop:max}), the exact variation of $1/\psi$ and the bound $11.1$ for $1/\psi^2$ (Theorem~\ref{thm:variation} and Lemma~\ref{lem:majorant}), or an assembled operator-valued multiplier theorem on the circle (Theorem~\ref{thm:mihlin}). The present development is independent of Tau~Ceti and depends only on Mathlib.
+
+All numbered theorems, propositions and lemmas except those marked otherwise are proved in Lean~4 with Mathlib; the names of the declarations are given after the statements, and Section~\ref{sec:lean} lists what is not formalised.
+
+\section{Random sums and families of operators}
+
+\begin{lemma}\label{lem:basic}
+Let $x_1,\dots,x_n\in X$ and $1\le p\le\infty$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item\label{it:phase} If $\abs{c_i}=1$, then $\norm{\sum\eps_ic_ix_i}_{L^p}=\norm{\sum\eps_ix_i}_{L^p}$.
+\item\label{it:select} If $I\subseteq\{1,\dots,n\}$, then $\norm{\sum_{i\in I}\eps_ix_i}_{L^p}\le\norm{\sum\eps_ix_i}_{L^p}$. In particular $\norm{x_j}\le\norm{\sum\eps_ix_i}_{L^p}$.
+\item\label{it:orth} $\E\,\eps_i\overline{\eps_j}=\delta_{ij}$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Part \ref{it:phase} is the invariance of the law of $(\eps_i)$ under rotations. For \ref{it:select}, the sum over $I$ is the mean of the full sum and of the sum in which the signs outside $I$ are reversed, and both have the same norm by \ref{it:phase}. Part \ref{it:orth} is clear.
+\end{proof}
+\leannote{\lean{randNorm_phase}, \lean{randNorm_select_le}, \lean{eNorm_le_randNorm}, \lean{integral_ph_mul}}
+
+\begin{proposition}\label{prop:algebra}
+Let $1\le p\le\infty$, $q,r\in[1,\infty]$. Then $\Rb_p(\{T\})=\norm T$; $\Rb_{p,q}(\mathcal S+\calT)\le\Rb_{p,q}(\mathcal S)+\Rb_{p,q}(\calT)$; $\Rb_{p,r}(\mathcal S\calT)\le\Rb_{p,q}(\mathcal S)\Rb_{q,r}(\calT)$; and $\Rb_{p,q}(\calT)$ does not change if $\calT$ is replaced by $\{cT:\abs c=1,\ T\in\calT\}$, by its convex hull, or by the set of pointwise limits of sequences in $\calT$.
+\end{proposition}
+\begin{proof}
+Only the last two assertions need an argument. For fixed $x_1,\dots,x_n$ the function $\Psi(T_1,\dots,T_n)=\norm{\sum\eps_iT_ix_i}_{L^p}$ is sublinear, so $\{\Psi\le C\}$ is a convex set. If it contains $\calT^n$, it contains the convex hull of $\calT^n$, which is $(\operatorname{conv}\calT)^n$. For pointwise limits one uses Fatou's lemma.
+\end{proof}
+\leannote{\lean{rBound_singleton}, \lean{RBoundBy.add}, \lean{RBoundBy.comp}, \lean{RBoundBy.phase}, \lean{sublinear_le_of_mem_convexHull}, \lean{RBoundBy.convexHull}, \lean{randNorm_le_of_tendsto}, \lean{RBoundBy.of_tendsto}}
+
+\section{Unions}
+
+\begin{theorem}\label{thm:union}
+Let $K$ be an arbitrary set, $\calT_k\subseteq\calL(X,Y)$ for $k\in K$, and $\rho_k=\Rb_p(\calT_k)$. Sums and suprema over $K$ are taken in $[0,\infty]$, and $0\cdot\infty=0$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item If $1\le p<q<\infty$ and $1/r=1/p-1/q$, then $\Rb_{p,q}(\bigcup_k\calT_k)\le\tau_{p,Y}\,c_{q,X}\,(\sum_k\rho_k^r)^{1/r}$.
+\item If $1\le p<\infty$, then $\Rb_p(\bigcup_k\calT_k)\le\tau_{p,Y}\,(\sum_k\rho_k^p)^{1/p}$.
+\item If $1\le p<\infty$, then $\Rb_p(\bigcup_k\calT_k)\le\tau_{p,Y}\,c_{p,X}\,\sup_k\rho_k$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Let $T_1,\dots,T_n\in\bigcup_k\calT_k$ and choose $j(i)\in K$ with $T_i\in\calT_{j(i)}$. Only the finitely many indices $j(1),\dots,j(n)$ occur below, and a sum over these is at most the sum over $K$. Put $S_k=\sum_{j(i)=k}\eps_iT_ix_i$, $U_k=\sum_{j(i)=k}\eps_ix_i$. Let $(\eps_k')$ be a Steinhaus sequence independent of $(\eps_i)$. By Lemma~\ref{lem:basic}\ref{it:phase}, applied for fixed $\eps'$, the sums $\sum_kS_k$ and $\sum_k\eps_k'S_k$ have the same norm in $L^p$. The definition of type, applied for fixed $\eps$, gives
+\[
+\Norm{\sum_i\eps_iT_ix_i}_{L^p}^p\le\tau^p\sum_k\norm{S_k}_{L^p}^p\le\tau^p\sum_k\rho_k^p\norm{U_k}_{L^p}^p .
+\]
+In case (i) we estimate $\norm{U_k}_{L^p}\le\norm{U_k}_{L^q}$ and apply Hölder's inequality with the exponents $r/p$ and $q/p$. The same randomisation and the definition of cotype give $\sum_k\norm{U_k}_{L^q}^q\le c^q\norm{\sum\eps_ix_i}_{L^q}^q$. In case (ii) we use $\norm{U_k}_{L^p}\le\norm{\sum\eps_ix_i}_{L^p}$, which is Lemma~\ref{lem:basic}\ref{it:select}, and in case (iii) cotype $p$ directly.
+\end{proof}
+\leannote{\lean{rBoundBy_iUnion}, \lean{rBoundBy_iUnion_top}, \lean{rBoundBy_iUnion_sup}, with \lean{exists_fin_blocks}, \lean{sum_comp_le_tsum}}
+
+As $\norm\cdot_{L^p}\le\norm\cdot_{L^\infty}$, part (ii) contains the estimate of $\Rb_{p,\infty}(\bigcup_k\calT_k)$ by the same number, which is the formula of part (i) for $q=\infty$ with $c_{\infty,X}=1$. Part (iii) is the case $r=\infty$.
+
+\begin{corollary}\label{cor:unionhilbert}
+Let $H$ be a complex Hilbert space. Then $\tau_{p,H}\le1$ for $1\le p\le2$ and $c_{q,H}\le1$ for $2\le q<\infty$. Hence, for an arbitrary normed space $X$, an arbitrary set $K$, $\calT_k\subseteq\calL(X,H)$ and $1\le p\le2$,
+\[
+\Rb_p\Bigl(\bigcup_{k\in K}\calT_k\Bigr)\le\Bigl(\sum_{k\in K}\Rb_p(\calT_k)^p\Bigr)^{1/p}.
+\]
+\end{corollary}
+\begin{proof}
+By orthogonality $\norm{\sum\eps_ix_i}_{L^2}=(\sum\norm{x_i}^2)^{1/2}$ in $H$. The norms in $L^p(\Omega)$ increase and those in $\ell^p$ decrease in $p$, which gives both constants. The rest is Theorem~\ref{thm:union}(ii).
+\end{proof}
+\leannote{\lean{typeBy_hilbert}, \lean{cotypeBy_hilbert}, \lean{rBoundBy_iUnion_hilbert}, with \lean{lpNorm_antitone}, \lean{randNorm_two_eq}}
+
+\begin{remark}
+If $X,Y\ne\{0\}$, then $\tau_{p,Y}=\infty$ for $p>2$ and $c_{q,X}=\infty$ for $q<2$, as one sees from $n$ equal vectors. The theorem therefore has content only for $1\le p\le2\le q\le\infty$, which is the range considered by van Gaans; the proof does not use this restriction. Part (iii) then concerns $p=2$ only. It is included for completeness and is weaker than the elementary estimate $\Rb_2(\calT)\le\tau_{2,Y}\,c_{2,X}\sup_{T\in\calT}\norm T$. 
+
+The exponent $r$ and the constant are attained in (i) and (ii), also for infinite $K$. Let $1\le p\le2\le q\le\infty$, $p<q$, let $a_k\ge0$ for $k\in K$, and let $\calT_k$ consist of the single operator $x\mapsto a_kx(k)e_k$ from $\ell^q(K)$ to $\ell^p(K)$. Then $\rho_k=a_k$, and the type constant of $\ell^p(K)$ and, for $q<\infty$, the cotype constant of $\ell^q(K)$ are equal to $1$. For finitely many $x_k=t_ke_k$, $t_k\ge0$, the norms $\norm{\sum\eps_kT_kx_k}=(\sum(a_kt_k)^p)^{1/p}$ and $\norm{\sum\eps_kx_k}=(\sum t_k^q)^{1/q}$ (the maximum for $q=\infty$) do not depend on the signs, and by the converse of H\"older's inequality the supremum of their quotients is $(\sum_ka_k^r)^{1/r}$. Thus both sides are equal, and they are finite if and only if $(a_k)\in\ell^r(K)$; in particular the union of infinitely many of the operators with $a_k=1$ is not $R$-bounded.
+\end{remark}
+
+\section{Gaussian sums and rank-one operators}
+
+In this section $X$ and $Y$ are real Banach spaces (completeness is not used), $(g_i)$ are independent standard Gaussian variables, and $G(x)=\norm{\sum_ig_ix_i}_{L^2}$ for a finite family $x=(x_i)$. We write $\norm x_2=(\sum\norm{x_i}^2)^{1/2}$, and $\tau$, $c$ for the least constants in
+\[
+G(y)\le\tau\norm y_2\quad(y_i\in Y),\qquad\norm x_2\le c\,G(x)\quad(x_i\in X).
+\]
+
+\begin{lemma}\label{lem:gram}
+Let $A=(a_{ki})$ and $A'=(a'_{ki'})$ be real matrices with $AA^{\mathsf T}=A'A'^{\mathsf T}$. Then $G\bigl((\sum_ka_{ki}y_k)_i\bigr)=G\bigl((\sum_ka'_{ki'}y_k)_{i'}\bigr)$ for all vectors $y_k$. In particular, for real scalars $a_i$,
+\begin{equation}\label{eq:array}
+G\bigl((a_iy_k)_{i,k}\bigr)=\Bigl(\sum_ia_i^2\Bigr)^{1/2}G(y).
+\end{equation}
+\end{lemma}
+\begin{proof}
+The Gaussian vectors $Ag$ and $A'g'$ have the characteristic functions $\exp(-\frac12\norm{A^{\mathsf T}\xi}^2)$ and $\exp(-\frac12\norm{A'^{\mathsf T}\xi}^2)$, which coincide. For \eqref{eq:array} take $A$ with the entries $a_i\delta_{kk'}$ in the column $(i,k')$, and $A'=(\sum a_i^2)^{1/2}I$.
+\end{proof}
+\leannote{\lean{gaussNorm_eq_of_gram}, \lean{gaussNorm_array}}
+
+\begin{theorem}\label{thm:rankone}
+Let $\mathcal U_1$ be the set of operators $x\mapsto\varphi(x)y$ of norm at most $1$ and $\mathcal U$ the closed unit ball of $\calL(X,Y)$. Then, with $0\cdot\infty=0$,
+\[
+\gamma_2(\mathcal U_1)=\gamma_2(\mathcal U)=\tau\,c .
+\]
+Consequently, if $X,Y\ne\{0\}$, every bounded subset of $\calL(X,Y)$ is $\gamma$-bounded if and only if $Y$ has type~$2$ and $X$ has cotype~$2$.
+\end{theorem}
+\begin{proof}
+Clearly $\gamma_2(\mathcal U_1)\le\gamma_2(\mathcal U)$, and $G((T_ix_i))\le\tau\norm{(T_ix_i)}_2\le\tau\norm x_2\le\tau c\,G(x)$ if $\norm{T_i}\le1$. For the converse let $\Gamma=\gamma_2(\mathcal U_1)<\infty$, let $x_1,\dots,x_n\in X$, $y_1,\dots,y_m\in Y$, and choose $\varphi_i\in X^*$ with $\norm{\varphi_i}\le1$ and $\varphi_i(x_i)=\norm{x_i}$. The operators $T_{ik}=\varphi_i(\cdot)\,y_k/\norm{y_k}$ (zero if $y_k=0$) belong to $\mathcal U_1$ and map $\norm{y_k}x_i$ to $\norm{x_i}y_k$. By \eqref{eq:array}, used on both sides,
+\begin{equation}\label{eq:tensor}
+\norm x_2\,G(y)\le\Gamma\,G(x)\,\norm y_2 .
+\end{equation}
+Taking the supremum over $y$ we obtain $\tau\norm x_2\le\Gamma\,G(x)$ for all $x$, and then the supremum over $x$ gives $\tau c\le\Gamma$; the degenerate cases $\tau\in\{0,\infty\}$ are immediate from the same inequality.
+\end{proof}
+\leannote{\lean{sqNorm_mul_gaussNorm_le}, \lean{gBound_unitBall}, \lean{gBound_unitBall_lt_top_iff}}
+
+\begin{remark}\label{rem:kwapien}
+The qualitative statement in Theorem~\ref{thm:rankone} goes back to Pisier, see \cite[Proposition~1.13]{ArendtBu} as quoted in \cite[Remark~2.9]{KVW}. If $X$ and $Y$ are complex and $\mathcal U$ consists of complex-linear operators, the same proof applies with complex-linear $\varphi_i$, still with real Gaussian variables; this version is not formalised.
+
+By Kwapień's theorem \cite{Kwapien} a Banach space with type~$2$ and cotype~$2$ is isomorphic to a Hilbert space. Hence every bounded subset of $\calL(X)$ is $\gamma$-bounded if and only if $X$ is isomorphic to a Hilbert space. Kwapień's theorem is not part of the formalisation.
+\end{remark}
+
+\section{Coordinate functionals on \texorpdfstring{$\ell^\infty_n$}{l-infinity}}
+
+\begin{theorem}\label{thm:coordrad}
+For $a\in\C^n$ the functionals $a_ke_k^*$ on the complex space $\ell^\infty_n$ satisfy $\Rb_2(\{a_ke_k^*:k\le n\})=\norm a_{\ell^2}$.
+\end{theorem}
+\begin{proof}
+For the lower estimate take $x_k=e_k$: the random sum $\sum\eps_ke_k$ has norm $1$ and $\norm{\sum\eps_ka_k}_{L^2}=\norm a_{\ell^2}$. For the upper estimate let $T_i=a_{k(i)}e_{k(i)}^*$. By orthogonality
+\[
+\Norm{\sum_i\eps_iT_ix_i}_{L^2}^2=\sum_k\abs{a_k}^2\sum_{k(i)=k}\abs{x_i(k)}^2\le\sum_k\abs{a_k}^2\,\Norm{\sum_i\eps_ix_i(k)}^2_{L^2},
+\]
+and each of the last norms is at most $\norm{\sum\eps_ix_i}_{L^2(\ell^\infty_n)}$.
+\end{proof}
+\leannote{\lean{randNorm_scalar_sq}, \lean{rBound_coordFamily}}
+
+\begin{theorem}\label{thm:coordgauss}
+For $n\ge1$ the functionals $e_k^*$ on the real space $\ell^\infty_n$ satisfy
+\[
+\gamma_2(\{e_k^*:k\le n\})=\frac{\sqrt n}{(\E\max_{k\le n}g_k^2)^{1/2}} .
+\]
+\end{theorem}
+\begin{proof}
+The first two steps of the upper estimate are those of \cite[proof of Lemma~3.4]{KVW}: the identity (11) there (numbered (3.5) in the arXiv version) and the estimate which follows it. The third is the averaging mentioned in the introduction, see \cite[\S2.2]{TauCetiR}.
+
+The choice $x_k=e_k$ gives the lower estimate. For the upper one let $x_i\in\ell^\infty_n$ and $k(i)\in\{1,\dots,n\}$, and put $x_i'=x_i(k(i))e_{k(i)}$.
+
+\emph{Pinching.} We claim that $G(x')\le G(x)$. Fix $l$ and change the sign of the coordinate $l$ of all vectors and of all $x_i$ with $k(i)=l$. The first operation is an isometry of $\ell^\infty_n$ and the second preserves the joint law of the Gaussian variables, so $G$ does not change. The mean of the old and of the new family is the family in which the entries $x_i(k)$ with exactly one of $k$, $k(i)$ equal to $l$ are replaced by $0$. After this has been done for all $l$ only the entries $x_i(k(i))$ are left.
+
+\emph{Reduction to weights.} Put $t_k=\sum_{k(i)=k}x_i(k)^2$. By Lemma~\ref{lem:gram}, $G(x')^2=\E\max_kt_kg_k^2$.
+
+\emph{Equal weights are extremal.} We claim that
+\begin{equation}\label{eq:extremal}
+\Bigl(\sum_kt_k\Bigr)\E\max_kg_k^2\le n\,\E\max_kt_kg_k^2 .
+\end{equation}
+Given $g$, let $l$ be an index with $\abs{g_l}$ maximal. Summation over the cyclic shifts of the weights gives $\sum_kt_k\max_kg_k^2=\sum_{s}t_{l+s}g_l^2\le\sum_s\max_kt_{k+s}g_k^2$, and all the terms on the right have the same expectation.
+
+The claims together give $\sum_i\abs{e_{k(i)}^*(x_i)}^2=\sum_kt_k\le n(\E\max g_k^2)^{-1}G(x)^2$.
+\end{proof}
+\leannote{\lean{gaussNorm_pinch_le}, \lean{sum_mul_gaussMax_sq_le}, \lean{gaussMax_sq}, \lean{gBound_gaussCoordFamily}}
+
+\begin{remark}
+Choosing for every $x_i$ a coordinate $k(i)$ with $\abs{x_i(k(i))}=\norm{x_i}$ one sees that $\gamma_2(\{e_k^*:k\le n\})$ is the Gaussian cotype~$2$ constant of the space $\ell^\infty_n$; compare \cite[Lemma~2.10]{KVW}. Theorem~\ref{thm:coordgauss} therefore gives the exact value of this constant.
+\end{remark}
+
+\begin{proposition}\label{prop:max}
+For $n\ge1$ one has $\frac14\log n\le\E\max_{k\le n}g_k^2\le\frac83\log(2n)$. Hence, for $n\ge2$,
+\[
+\frac38\cdot\frac{n}{\log(2n)}\le\gamma_2(\{e_k^*:k\le n\})^2\le\frac{4n}{\log n}.
+\]
+\end{proposition}
+\begin{proof}
+From $\log u\le u-1$ with $u=e^{3s/8}/(2n)$ we get $\frac38s\le\log(2n)-1+e^{3s/8}/(2n)$. We insert $s=\max g_k^2$, estimate the exponential of the maximum by the sum, and use $\E e^{3g^2/8}=2$. This is the upper estimate. The lower estimate is trivial if $\log n\le4$, because $\E g_1^2=1$. Otherwise $n>e^4>49$; put $t^2=\frac12\log n$. The density of $g$ on $(t,t+1]$ is at least $(2\pi)^{-1/2}e^{-(t+1)^2/2}\ge\frac17e^{-t^2}=\frac17n^{-1/2}$, since $(t+1)^2\le2t^2+2$. Therefore no $g_k$ lies in $(t,t+1]$ with probability at most $(1-\frac17n^{-1/2})^n\le e^{-\sqrt n/7}\le e^{-1}\le\frac12$, and $\E\max g_k^2\ge\frac12t^2$.
+\end{proof}
+\leannote{\lean{lintegral_exp_gaussian}, \lean{gaussMax_sq_le}, \lean{gaussian_interval_ge}, \lean{le_gaussMax_sq}, \lean{gBound_gaussCoordFamily_two_sided}}
+
+\begin{remark}
+The proof of Theorem~\ref{thm:coordrad} works in the real space $\ell^\infty_n$ with signs $\pm1$. There one has $\Rb_2/\gamma_2=(\E\max g_k^2)^{1/2}\ge\frac12\sqrt{\log n}$, so that no estimate of $R$-bounds by $\gamma$-bounds can hold uniformly in $n$; this is the obstruction of \cite{KVW}. The real version of Theorem~\ref{thm:coordrad} is not formalised.
+\end{remark}
+
+\section{The variation of the reciprocal symbol}
+
+Let $\psi$ be as in \eqref{eq:psi}. With $u=\pi t/2$ we have $1/\psi(t)=F(u)^2$, $F(u)=u/\sin^2u$, and $t\in[\frac12,1]$ corresponds to $u\in[\frac\pi4,\frac\pi2]$.
+
+\begin{theorem}\label{thm:variation}
+The function $1/\psi$ is strictly decreasing on $[\frac12,t_0]$ and strictly increasing on $[t_0,1]$, where $t_0\in(\frac12,1)$ is the solution of $\tan(\pi t_0/2)=\pi t_0$. Moreover $1/\psi(\frac12)=1/\psi(1)=\pi^2/4$ and
+\[
+\operatorname{Var}_{[1/2,1]}(1/\psi)=2\Bigl(\frac{\pi^2}4-\frac1{\psi(t_0)}\Bigr).
+\]
+\end{theorem}
+\begin{proof}
+We have $F'(u)=(\sin u-2u\cos u)/\sin^3u$. The derivative of the numerator is $2u\sin u-\cos u$, which is positive on $(\frac\pi4,\frac\pi2)$ because $2u>1$ and $\sin u>\cos u$ there. The numerator is negative at $\frac\pi4$ and positive at $\frac\pi2$, so it has exactly one zero.
+\end{proof}
+\leannote{\lean{profile_unimodal}, \lean{eVariationOn_valley}, \lean{eVariationOn_inv_haarSymbol}}
+
+Numerically $t_0\approx0.74202$, $1/\psi(t_0)\approx1.90454$, and the variation is approximately $1.12573$. The next lemma is what is used below.
+
+\begin{lemma}\label{lem:majorant}
+Let $W=1/\psi^2$. There is a function $H$ on $[\frac12,1]$ with $\abs{W(t)-W(s)}\le H(t)-H(s)$ for $s\le t$, and
+\[
+W(t)+H(1)-H(t)\le3\Bigl(\frac\pi2\Bigr)^4-2\,\frac1{\psi(t_0)^2}\le11.1\qquad(\tfrac12\le t\le1).
+\]
+\end{lemma}
+\begin{proof}
+Let $\mu=W(t_0)$ and $H=-W$ on $[\frac12,t_0]$, $H=W-2\mu$ on $(t_0,1]$. This is the variation function up to a constant. On the first interval $W(t)+H(1)-H(t)=2W(t)+W(1)-2\mu$, and on the second it equals $W(1)$; both are at most $3(\pi/2)^4-2\mu$, as $W\le W(1)=(\pi/2)^4$. For the number we show $F\ge1.376$. Put $w=\pi-2u\in[0,\frac\pi2]$; then $\sin^2u=\frac12(1+\cos w)$ and the claim is $\pi-w\ge1.376(1+\cos w)$, which follows from $\cos w\le1-\frac{w^2}2+\frac{w^4}{24}$ and an elementary estimate for a polynomial. Thus $\mu\ge1.376^4$ and $3(3.1416/2)^4-2\cdot1.376^4<11.1$.
+\end{proof}
+\leannote{\lean{profile_ge}, \lean{exists_weight_majorant}}
+
+The exact value of $3(\pi/2)^4-2/\psi(t_0)^2$ is approximately $11.0097$.
+
+\section{Multipliers on the circle}
+
+Let $\T=\R/\Z$ and $e_k(x)=e^{2\pi ikx}$. For $m:\Z\to\calL(X,Y)$ and a trigonometric polynomial $f=\sum_kx_ke_k$ put $T_mf=\sum_km(k)x_ke_k$. We fix $1<p<\infty$ and $1/p+1/q=1$.
+
+\subsection*{The constants}
+For a sequence $F$ on $\{0,\dots,2^K-1\}$ with uniform probability let $\Delta_iF$, $0\le i<K$, be the difference of the averages of $F$ over the dyadic intervals of length $2^{K-i-1}$ and $2^{K-i}$. Let $B_{p,X}$ be the least constant with
+\begin{equation}\label{eq:haar}
+\Norm{\sum_{i<J}\eps_i\Delta_iF}_{L^p(\Omega\times\{0,\dots,2^K-1\};X)}\le B_{p,X}\norm F_{L^p(\{0,\dots,2^K-1\};X)}
+\end{equation}
+for all $J\le K$ and all $F$. The constant $B_{p,X}$ is at most the UMD constant $\beta_{p,X}$ of $X$ for transforms by unimodular scalars. Indeed, let $E_iF$ be the average of $F$ over the dyadic intervals of length $2^{K-i}$. Then $E_0F,\Delta_0F,\dots,\Delta_{J-1}F$ is a martingale difference sequence with sum $E_JF$. If $\eps_*$ is a further sign, independent of the others, then averaging over $\eps_*$ and the definition of $\beta_{p,X}$ give
+\[
+\Norm{\sum_{i<J}\eps_i\Delta_iF}_{L^p}\le\Norm{\eps_*E_0F+\sum_{i<J}\eps_i\Delta_iF}_{L^p}\le\beta_{p,X}\norm{E_JF}_{L^p}\le\beta_{p,X}\norm F_{L^p}.
+\] Let $h_{p,X}$ be the norm on $X$-valued trigonometric polynomials in $L^p(\T;X)$ of the multiplier $\sgn k$ (with $\sgn0=0$), which is the norm of the periodic conjugation operator. If $X$ is a UMD space, then the Riesz projection is bounded on $L^p(\T;X)$, and therefore $h_{p,X}<\infty$, by theorems of Burkholder \cite{Burkholder} and McConnell \cite{McConnell}, see \cite[Theorem~12.16]{Neerven} and \cite[Chapter~5]{HNVW1}. If $Y$ is a UMD space, then so is $Y^*$, with the same constant for the conjugate exponent \cite[Proposition~12.5]{Neerven}. Hence for UMD spaces $X$ and $Y$ all the constants in Theorem~\ref{thm:mihlin} are finite. None of these facts about UMD spaces is formalised: in Lean $h$, $B$ and $B'$ are parameters.
+\leannote{\lean{HaarBound}, \lean{haarDiff_eq_sub}, \lean{SignBound}}
+
+\begin{proposition}\label{prop:average}
+For every $X$-valued trigonometric polynomial $f$ and $J\ge0$,
+\[
+\Norm{\sum_{i<J}\eps_i\,\psi(2^{-i}D)f}_{L^p(\Omega\times\T;X)}\le B_{p,X}\norm f_{L^p(\T;X)},
+\]
+where $\psi(2^{-i}D)$ is the multiplier with the symbol $k\mapsto\psi(2^{-i}k)$.
+\end{proposition}
+\begin{proof}
+Let $N=2^K$, $K\ge J$. For $x\in\T$ and $0\le n<N$ consider the sequence $F_{x,n}(l)=f(x+(l-n)/N)$ and average the values $(\Delta_iF_{x,n})(n)$ over $n$. Let $L=2^{K-i}$ and let $\sigma$ be $1$ on the first half and $-1$ on the second half of $\{0,\dots,L-1\}$. For $f=e_kx_0$ and $z=e_k(1/N)$ one finds
+\[
+\frac1N\sum_{n<N}(\Delta_iF_{x,n})(n)=\frac1L\sum_{u<L}\sigma(u)\bar z^u\cdot\frac1L\sum_{v<L}\sigma(v)z^v\,f(x)=\Bigl|\frac1L\sum_{v<L}\sigma(v)z^v\Bigr|^2f(x).
+\]
+The sum is $(1-z^{L/2})^2/(1-z)$. As $K\to\infty$, $z^{L/2}=e^{\pi i2^{-i}k}$ is fixed and $L(1-z)\to-2\pi i2^{-i}k$, so that the factor tends to $\abs{1-e^{\pi it}}^4/(2\pi t)^2=\psi(t)$, $t=2^{-i}k$. By convexity, \eqref{eq:haar} and translation invariance, the random sum of the averages has norm at most $B_{p,X}\norm f_{L^p}$ for each $K$, and Fatou's lemma gives the assertion.
+\end{proof}
+\leannote{\lean{average_haarDiff}, \lean{haarCoeff_mul}, \lean{tendsto_haarCoeff}, \lean{HaarBound.discrete_mixedNorm_le}, \lean{HaarBound.mixedNorm_le}}
+
+\begin{lemma}\label{lem:interval}
+Let $P_j$, $j<J$, be projections onto the frequencies in intervals $[l_j,r_j]$ with $l_j\le r_j+1$, and let $f_j$ be trigonometric polynomials. Then
+$\norm{\sum_j\eps_jP_jf_j}_{L^p(\Omega\times\T;X)}\le h_{p,X}\norm{\sum_j\eps_jf_j}_{L^p(\Omega\times\T;X)}$.
+\end{lemma}
+\begin{proof}
+We have $\1_{[l,r]}(k)=\frac12\bigl(\sgn(2k-2l+1)-\sgn(2k-2r-1)\bigr)$. It suffices to consider the multipliers $\sgn(2k-s_j)$ with odd $s_j$. The doubling map $x\mapsto2x$ preserves the measure of $\T$ and turns $e_k$ into $e_{2k}$. The factors $e_{-s_j}(x)$ are unimodular and can be absorbed in $\eps_j$ for every fixed $x$. After these two operations, for fixed $(\eps_j)$, the multiplier $\sgn$ acts on a single trigonometric polynomial.
+\end{proof}
+\leannote{\lean{SignBound.shifted}, \lean{SignBound.interval}}
+
+\subsection*{The multiplier theorem}
+For $j\ge0$ let $I_j=\{k\in\Z:2^{j-1}<k\le2^j\}$; these sets partition the positive integers. Given $\calT\subseteq\calL(X,Y)$ and $S\ge0$ we say that $m$ has \emph{$\calT$-variation $S$ on $I_j$} if on $I_j$ it equals $S$ times a convex combination of functions $k\mapsto\1_{\{k\ge l\}}T$ with $T\in\calT$ and $l\in\Z$, $2^{j-1}<l\le2^j+1$.
+
+\begin{lemma}\label{lem:weight}
+Let $m$ have $\calT$-variation $S$ on $I_j$. Then $k\mapsto\psi(2^{-j}k)^{-2}m(k)$ has $\calT'$-variation $11.1\,S$ on $I_j$, where $\calT'=\{cT:\abs c=1,\ T\in\calT\}$.
+\end{lemma}
+\begin{proof}
+By convexity we may assume $m=\1_{\{k\ge l\}}T$ and $S=1$. With $W_k=\psi(2^{-j}k)^{-2}$, $W_k\1_{\{k\ge l\}}=W_l\1_{\{k\ge l\}}+\sum_{l<n\le2^j}(W_n-W_{n-1})\1_{\{k\ge n\}}$, and by Lemma~\ref{lem:majorant} the sum of the absolute values of the coefficients is at most $11.1$. The missing mass is put on the zero function, which corresponds to $l=2^j+1$.
+\end{proof}
+\leannote{\lean{mem_hull_of_increments}, \lean{weight_mem_hull}}
+
+\begin{theorem}\label{thm:mihlin}
+Let $h=\min(h_{p,X},h_{p,Y})$ and let $\calT\subseteq\calL(X,Y)$ have $\Rb_p(\calT)\le M$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item If $m$ and $k\mapsto m(-k)$ have $\calT$-variation $S$ on every $I_j$, then for all trigonometric polynomials $f$
+\[
+\norm{T_mf}_{L^p(\T;Y)}\le\bigl(22.2\,S\,h\,B_{p,X}B_{q,Y^*}M+\norm{m(0)}\bigr)\norm f_{L^p(\T;X)} .
+\]
+\item If $\calT$ contains $m(\pm k)$ and $k\bigl(m(\pm(k+1))-m(\pm k)\bigr)$ for all $k\ge1$, then \textup{(i)} holds with $S=1+\log2$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(i) Let $g$ be a $Y^*$-valued trigonometric polynomial. The integral $\int_\T\ip{T_mf,g}$ is the sum over $k$ of $\ip{m(k)\hat f(k),\hat g(-k)}$. The term with $k=0$ is at most $\norm{m(0)}\norm f_p\norm g_q$. By symmetry it is enough to estimate the sum over $k>0$ by $11.1\,S\,h\,B_{p,X}B_{q,Y^*}M\norm f_p\norm g_q$. Put $N_j(k)=\1_{I_j}(k)\psi(2^{-j}k)^{-2}m(k)$. Since $\psi$ is even, the sum over $k>0$ equals
+\[
+\sum_{j<J}\int_\T\ip{T_{N_j}\psi(2^{-j}D)f,\ \psi(2^{-j}D)g}\dd x
+=\int_\T\E\Bigl\langle\sum_j\eps_jT_{N_j}\psi(2^{-j}D)f,\ \sum_j\overline{\eps_j}\,\psi(2^{-j}D)g\Bigr\rangle\dd x
+\]
+for large $J$. By Hölder's inequality and Proposition~\ref{prop:average} for $g$ it remains to show that
+\[
+\Norm{\sum_j\eps_jT_{N_j}f_j}_{L^p(\Omega\times\T;Y)}\le11.1\,S\,h\,M\Norm{\sum_j\eps_jf_j}_{L^p(\Omega\times\T;X)},\qquad f_j=\psi(2^{-j}D)f .
+\]
+The left-hand side is a sublinear function of $(N_j)_{j<J}$. By Lemma~\ref{lem:weight} and the argument of Proposition~\ref{prop:algebra} we may replace $N_j$ by $11.1\,S\,\1_{[l_j,2^j]}T_j$ with $T_j\in\calT'$. For such multipliers the estimate follows from Lemma~\ref{lem:interval}, applied in $X$ or in $Y$, and from the $R$-boundedness of $\calT'$, applied for fixed $x\in\T$.
+
+This proves $\abs{\int\ip{T_mf,g}}\le C\norm f_p\norm g_q$ for all $g$, with the constant $C$ of the theorem. The functions $\sum_i\varphi_iy_i^*$ with $\varphi_i\in C(\T)$ and $y_i^*\in Y^*$ are uniform limits of $Y^*$-valued trigonometric polynomials. If $F=T_mf$ and $\delta>0$, a partition of unity yields such a function $g$ with $\norm{g(x)}\le\norm{F(x)}^{p-1}$ and $\operatorname{Re}\ip{F(x),g(x)}\ge\norm{F(x)}^p-2\delta\norm{F(x)}^{p-1}$, and letting $\delta\to0$ we obtain $\norm F_p^p\le C\norm f_p\norm F_p^{p/q}$.
+
+(ii) Let $a=2^{j-1}+1$ be the first element of $I_j$, $j\ge1$. On $I_j$,
+\[
+m(k)=\1_{\{k\ge a\}}m(a)+\sum_{a\le n<2^j}\frac1n\1_{\{k\ge n+1\}}\,n\bigl(m(n+1)-m(n)\bigr),
+\]
+and $\sum_{a\le n<2^j}\frac1n\le\log\frac{2^j-1}{2^{j-1}}\le\log2$. For $j=0$ the set $I_0$ has one element.
+\end{proof}
+\leannote{\lean{mixedNorm_hull_le}, \lean{eNorm_sum_integral_le}, \lean{positive_part_le}, \lean{marcinkiewicz_bilinear}, \lean{smul_mem_closure}, \lean{eLpNorm_le_of_pairing}, \lean{marcinkiewicz}, \lean{blockStep_of_mihlin}, \lean{mihlin}}
+
+In the Lean statements $h$ is a bound for the conjugation multiplier on $X$ or on $Y$, and $B_{p,X}$, $B_{q,Y^*}$, $M$ are arbitrary constants in the defining inequalities; the minimum is obtained by applying the theorem twice.
+
+\begin{proposition}\label{prop:hilbert}
+Let $E$ be a complex Hilbert space. Then $h_{2,E}\le1$, $B_{2,E}\le1$ and $B_{2,E^*}\le1$, and $\Rb_2(\calT)\le\sup_{T\in\calT}\norm T$ for families $\calT$ of operators between Hilbert spaces.
+\end{proposition}
+\begin{proof}
+The first estimate is Parseval's identity. By the orthogonality of the signs $\norm{\sum\eps_ix_i}_{L^2}^2=\sum\norm{x_i}^2$, which gives the last assertion and reduces \eqref{eq:haar} to $\sum_{i<J}\norm{\Delta_iF}_{L^2}^2\le\norm F_{L^2}^2$. If $a$ and $b$ are the averages of $F$ over the two halves of a dyadic interval, then $\norm{\frac{a-b}2}^2+\norm{\frac{a+b}2}^2=\frac12(\norm a^2+\norm b^2)$, so that $\norm{\Delta_iF}_{L^2}^2+\norm{E_iF}_{L^2}^2=\norm{E_{i+1}F}_{L^2}^2$. Summation over $i$ gives the claim, and $E^*$ is a Hilbert space.
+\end{proof}
+\leannote{\lean{eLpNorm_trig_two_sq}, \lean{signBound_two}, \lean{randNorm_two_sq}, \lean{sum_haarDiff_sq_le}, \lean{haarBound_two}, \lean{haarBound_two_dual}, \lean{rBoundBy_two_of_norm_le}}
+
+\begin{corollary}\label{cor:hilbert}
+Let $X,Y$ be Hilbert spaces and suppose that $\norm{m(\pm k)}\le M$ and $k\norm{m(\pm(k+1))-m(\pm k)}\le M$ for all $k\ge1$. Then $\norm{T_mf}_{L^2(\T;Y)}\le\bigl(22.2(1+\log2)M+\norm{m(0)}\bigr)\norm f_{L^2(\T;X)}$ for all trigonometric polynomials $f$. In particular this holds for $X=Y=\C$ and $m:\Z\to\C$.
+\end{corollary}
+\leannote{\lean{mihlin_hilbert}, \lean{mihlin_complex}}
+
+Of course Plancherel's theorem gives the better constant $\sup_k\norm{m(k)}$ here. The purpose of the corollary is to show that the hypotheses of the formalised theorem on $h$, $B$ and $B'$ can be satisfied with finite, and in fact optimal, constants.
+
+\begin{proposition}\label{prop:necessity}
+Let $1\le p<\infty$ and suppose that $\norm{T_mf}_{L^p(\T;Y)}\le C\norm f_{L^p(\T;X)}$ for all trigonometric polynomials $f$. Then $\Rb_p(\{m(k):k\in\Z\})\le C$, with unimodular signs.
+\end{proposition}
+\begin{proof}
+Given $k_i$ and $x_i$, apply the hypothesis to $\sum_i\eps_ie_{k_i}x_i$ for fixed $(\eps_i)$ and integrate over $\Omega$. For fixed $x\in\T$ the unimodular factors $e_{k_i}(x)$ can be removed by Lemma~\ref{lem:basic}\ref{it:phase}.
+\end{proof}
+\leannote{\lean{rBoundBy_range_of_multiplier}}
+
+\section{The formalisation}\label{sec:lean}
+
+The library consists of eleven modules and uses Lean~4.36.0 with Mathlib~4.36.0. Theorem~\ref{thm:mihlin} is formalised with parameters: \lean{marcinkiewicz} and \lean{mihlin} assume that $h$, $B$ and $B'$ are constants in the inequalities \lean{SignBound} and \lean{HaarBound}, and they do not assert that such finite constants exist for a given space. For Hilbert spaces and $p=2$ this is proved, with the value $1$, and \lean{mihlin_hilbert} and \lean{mihlin_complex} have no such assumptions. The type and cotype constants in Theorem~\ref{thm:union} are parameters of the same kind; for Hilbert spaces their finiteness is Corollary~\ref{cor:unionhilbert}. The index set there is an arbitrary type, and the sum over it is the sum of a family in $[0,\infty]$, so that no summability has to be assumed. The random signs are the characters of the coordinates of the torus $\T^n$ with normalised Haar measure, the Gaussian variables are the coordinates of $\R^n$ with the product measure, and norms and constants take values in $[0,\infty]$. The following statements of this paper are not formalised.
+\begin{itemize}
+\item Kwapień's theorem and its consequence in Remark~\ref{rem:kwapien}.
+\item The comparison of $B_{p,X}$ and $h_{p,X}$ with the UMD constant, in particular their finiteness for UMD spaces. This includes the duality of the UMD property and the theorems of Burkholder and McConnell, and also the comparison with other constants in the introduction.
+\item The comparison of real and unimodular signs in the introduction, the complex-linear version of Theorem~\ref{thm:rankone}, and the remarks after Corollary~\ref{cor:unionhilbert} and Theorem~\ref{thm:coordgauss}.
+\item The version of Theorem~\ref{thm:coordrad} for real scalars and signs $\pm1$, and the ratio $\Rb_2/\gamma_2$ in one and the same space.
+\item The extension of $T_m$ from trigonometric polynomials to $L^p(\T;X)$ by density.
+\item The numerical values of $t_0$, $1/\psi(t_0)$ and of the variation, which are floating-point computations. The bound $11.1$ is proved.
+\end{itemize}
+Invariance of $R$-bounds under limits is proved for pointwise (strong) limits of sequences; limits in the weak operator topology are not treated.
+
+The complete list of declarations is as follows. All names have the prefix \texttt{RBoundAndMihlin}.
+
+% begin declarations
+{\footnotesize
+\smallskip\noindent\emph{RandomSums} (31): \lean{circleProbability}, \lean{ph}, \lean{ph_add}, \lean{ph_zero}, \lean{norm_ph}, \lean{fourier_eq_ph}, \lean{ph_ne_zero}, \lean{ph_neg_mul}, \lean{continuous_ph}, \lean{exists_ph_eq_neg_one}, \lean{eLpNorm_rpow_eq}, \lean{eLpNorm_prod_mono}, \lean{eLpNorm_prod_mono_left}, \lean{randSum}, \lean{randNorm}, \lean{continuous_randSum}, \lean{randSum_add}, \lean{randSum_smul}, \lean{randNorm_rpow}, \lean{randNorm_add_le}, \lean{randNorm_smul}, \lean{randNorm_zero}, \lean{randNorm_phase}, \lean{randNorm_select_le}, \lean{eNorm_ph_smul}, \lean{eNorm_le_randNorm}, \lean{randNorm_ne_top}, \lean{randNorm_eq_zero}, \lean{randNorm_mono_exponent}, \lean{randNorm_reindex}, \lean{integral_ph_mul}.\par
+\smallskip\noindent\emph{FamilyAlgebraAndHulls} (17): \lean{le_sInf_mul}, \lean{sublinear_le_of_mem_convexHull}, \lean{RBoundBy}, \lean{rBound}, \lean{rBoundBy_rBound}, \lean{rBound_le}, \lean{RBoundBy.fintype}, \lean{RBoundBy.mono}, \lean{RBoundBy.opNorm_le}, \lean{rBound_singleton}, \lean{RBoundBy.add}, \lean{RBoundBy.comp}, \lean{RBoundBy.phase}, \lean{randNorm_real_smul_le}, \lean{RBoundBy.convexHull}, \lean{randNorm_le_of_tendsto}, \lean{RBoundBy.of_tendsto}.\par
+\smallskip\noindent\emph{UnionGeometry} (12): \lean{TypeBy}, \lean{CotypeBy}, \lean{block}, \lean{randNorm_blocks}, \lean{TypeBy.blocks}, \lean{CotypeBy.blocks}, \lean{randNorm_block_le}, \lean{exists_fin_blocks}, \lean{sum_comp_le_tsum}, \lean{rBoundBy_iUnion}, \lean{rBoundBy_iUnion_top}, \lean{rBoundBy_iUnion_sup}.\par
+\smallskip\noindent\emph{GaussianLaws} (31): \lean{stdG}, \lean{stdGProbability}, \lean{gaussSum}, \lean{gaussNorm}, \lean{continuous_gaussSum}, \lean{gaussNorm_sq}, \lean{charFunDual_stdG}, \lean{matMap}, \lean{matMap_apply}, \lean{dual_pi_apply}, \lean{map_stdG_eq}, \lean{gaussNorm_eq_of_gram}, \lean{gaussNorm_add_le}, \lean{gaussNorm_smul}, \lean{gaussNorm_zero}, \lean{gaussNorm_signs}, \lean{gaussNorm_reindex}, \lean{lintegral_sq_gaussian}, \lean{gaussNorm_single}, \lean{half_eNorm}, \lean{gaussNorm_average_le}, \lean{eNorm_le_gaussNorm}, \lean{gaussNorm_eq_zero}, \lean{gaussNorm_ne_top}, \lean{sqNorm}, \lean{sqNorm_sq}, \lean{sqNorm_eq_zero}, \lean{sqNorm_ne_top}, \lean{eNorm_sqrt_sum}, \lean{gaussNorm_array}, \lean{gaussNorm_scalar}.\par
+\smallskip\noindent\emph{RankOneFactorization} (15): \lean{GBoundBy}, \lean{gBound}, \lean{gType}, \lean{gCotype}, \lean{gauss_le_sInf_mul}, \lean{sqNorm_zero}, \lean{gaussNorm_le_gType}, \lean{sqNorm_le_gCotype}, \lean{gBoundBy_gBound}, \lean{GBoundBy.fintype}, \lean{unitBall}, \lean{rankOneBall}, \lean{sqNorm_mul_gaussNorm_le}, \lean{gBound_unitBall}, \lean{gBound_unitBall_lt_top_iff}.\par
+\smallskip\noindent\emph{SupNormCotypeObstruction} (19): \lean{eNorm_coord_le}, \lean{randNorm_scalar_sq}, \lean{coordFamily}, \lean{rBound_coordFamily}, \lean{gaussCoordFamily}, \lean{gaussMax}, \lean{gaussSum_basis}, \lean{gaussMax_sq}, \lean{gaussNorm_pinch_le}, \lean{sum_mul_gaussMax_sq_le}, \lean{gaussMax_ne_top}, \lean{one_le_gaussMax}, \lean{gBound_gaussCoordFamily}, \lean{lintegral_exp_gaussian}, \lean{ofReal_norm_sq}, \lean{gaussMax_sq_le}, \lean{gaussian_interval_ge}, \lean{le_gaussMax_sq}, \lean{gBound_gaussCoordFamily_two_sided}.\par
+\smallskip\noindent\emph{SharpHaarVariation} (17): \lean{haarSymbol}, \lean{profile}, \lean{haarSymbol_neg}, \lean{haarSymbol_zero}, \lean{inv_haarSymbol}, \lean{sin_pos_quarter}, \lean{haarSymbol_pos}, \lean{profile_endpoints}, \lean{profile_unimodal}, \lean{eVariationOn_valley}, \lean{eVariationOn_inv_haarSymbol}, \lean{cos_le_quartic}, \lean{profile_ge}, \lean{weight}, \lean{weight_eq}, \lean{weight_mul}, \lean{exists_weight_majorant}.\par
+\smallskip\noindent\emph{HaarAveraging} (23): \lean{haarSign}, \lean{haarDiff}, \lean{blockAverage}, \lean{haarDiff_eq_sub}, \lean{HaarBound}, \lean{trig}, \lean{continuous_trig}, \lean{ph_nsmul}, \lean{ph_neg}, \lean{haarCoeff}, \lean{sum_range_mod}, \lean{average_haarDiff}, \lean{haarCoeff_mul}, \lean{ph_coe}, \lean{tendsto_haarCoeff}, \lean{mixedNorm}, \lean{continuous_mixed}, \lean{measurable_randNorm_rpow}, \lean{mixedNorm_rpow}, \lean{randNorm_sum_le}, \lean{lintegral_average_translates_le}, \lean{HaarBound.discrete_mixedNorm_le}, \lean{HaarBound.mixedNorm_le}.\par
+\smallskip\noindent\emph{PeriodicMultipliers} (34): \lean{mixedNorm_add_le}, \lean{mixedNorm_smul}, \lean{mixedNorm_congr_fibre}, \lean{continuous_char}, \lean{mixedNorm_modulate}, \lean{mixedNorm_double}, \lean{SignBound}, \lean{trig_reindex}, \lean{SignBound.fintype}, \lean{SignBound.mixed}, \lean{trig_modulate}, \lean{SignBound.shifted}, \lean{SignBound.interval}, \lean{stepFamily}, \lean{zero_mem_stepFamily}, \lean{smul_mem_add}, \lean{mem_hull_of_increments}, \lean{blockStart}, \lean{blockStart_le}, \lean{block_scaled}, \lean{sum_blocks}, \lean{weight_mem_hull}, \lean{mixedNorm_hull_le}, \lean{eNorm_sum_pairing_le}, \lean{eNorm_sum_integral_le}, \lean{integral_char}, \lean{integral_trig_pairing}, \lean{BlockStep}, \lean{positive_part_le}, \lean{eLpNorm_trig_neg}, \lean{eNorm_mean_le}, \lean{marcinkiewicz_bilinear}, \lean{blockStep_of_mihlin}, \lean{rBoundBy_range_of_multiplier}.\par
+\smallskip\noindent\emph{MultiplierTheorem} (7): \lean{continuous_integrable}, \lean{eLpNorm_continuous}, \lean{charMap}, \lean{smul_mem_closure}, \lean{eLpNorm_le_of_pairing}, \lean{marcinkiewicz}, \lean{mihlin}.\par
+\smallskip\noindent\emph{HilbertSpaces} (20): \lean{lintegral_sq_of_orthonormal}, \lean{randNorm_two_sq}, \lean{lpNorm_antitone}, \lean{randNorm_two_eq}, \lean{typeBy_hilbert}, \lean{cotypeBy_hilbert}, \lean{eLpNorm_two_sq}, \lean{le_of_sq_le_sq}, \lean{eLpNorm_trig_two_sq}, \lean{signBound_two}, \lean{sum_range_div}, \lean{sum_range_pairs}, \lean{sum_haarDiff_sq_add}, \lean{sum_haarDiff_sq_le}, \lean{haarBound_two}, \lean{haarBound_two_dual}, \lean{rBoundBy_iUnion_hilbert}, \lean{rBoundBy_two_of_norm_le}, \lean{mihlin_hilbert}, \lean{mihlin_complex}.\par
+}
+% end declarations
+
+\begin{thebibliography}{99}
+\bibitem{ArendtBu} W.~Arendt and S.~Bu, \emph{The operator-valued Marcinkiewicz multiplier theorem and maximal regularity}, Math. Z. \textbf{240} (2002), no.~2, 311--343. \url{https://doi.org/10.1007/s002090100384}
+\bibitem{Burkholder} D.~L.~Burkholder, \emph{A geometric condition that implies the existence of certain singular integrals of Banach-space-valued functions}, in: Conference on Harmonic Analysis in Honor of Antoni Zygmund, Wadsworth, Belmont, 1983, 270--286; reprinted in: Selected Works of Donald L. Burkholder, Springer, 2011, 396--412. \url{https://doi.org/10.1007/978-1-4419-7245-3_26}
+\bibitem{ClementPruss} Ph.~Clément and J.~Prüss, \emph{An operator-valued transference principle and maximal regularity on vector-valued $L_p$-spaces}, in: Evolution Equations and Their Applications in Physical and Life Sciences, Lecture Notes in Pure and Appl. Math. 215, Marcel Dekker, New York, 2001, 67--87; reissued by CRC Press, 2019. \url{https://doi.org/10.1201/9780429187810-6}
+\bibitem{DLV} C.~Deng, E.~Lorist and M.~Veraar, \emph{Operator-valued Fourier multipliers of bounded $s$-variation}, preprint, 2026. \url{https://arxiv.org/abs/2601.04803}
+\bibitem{vanGaans} O.~van Gaans, \emph{On $R$-boundedness of unions of sets of operators}, in: Partial Differential Equations and Functional Analysis, Oper. Theory Adv. Appl. 168, Birkhäuser, Basel, 2006, 97--111. \url{https://doi.org/10.1007/3-7643-7601-5_6}
+\bibitem{HNVW1} T.~Hytönen, J.~van Neerven, M.~Veraar and L.~Weis, \emph{Analysis in Banach Spaces. Volume~I: Martingales and Littlewood--Paley Theory}, Ergeb. Math. Grenzgeb. (3) 63, Springer, Cham, 2016. \url{https://doi.org/10.1007/978-3-319-48520-1}
+\bibitem{HNVW2} T.~Hytönen, J.~van Neerven, M.~Veraar and L.~Weis, \emph{Analysis in Banach Spaces. Volume~II: Probabilistic Methods and Operator Theory}, Ergeb. Math. Grenzgeb. (3) 67, Springer, Cham, 2017. \url{https://doi.org/10.1007/978-3-319-69808-3}
+\bibitem{Kwapien} S.~Kwapień, \emph{Isomorphic characterizations of inner product spaces by orthogonal series with vector valued coefficients}, Studia Math. \textbf{44} (1972), no.~6, 583--595. \url{https://doi.org/10.4064/sm-44-6-583-595}
+\bibitem{KVW} S.~Kwapień, M.~Veraar and L.~Weis, \emph{$R$-boundedness versus $\gamma$-boundedness}, Ark. Mat. \textbf{54} (2016), no.~1, 125--145. \url{https://doi.org/10.1007/s11512-015-0223-1}
+\bibitem{McConnell} T.~R.~McConnell, \emph{On Fourier multiplier transformations of Banach-valued functions}, Trans. Amer. Math. Soc. \textbf{285} (1984), no.~2, 739--757. \url{https://doi.org/10.1090/s0002-9947-1984-0752501-x}
+\bibitem{Neerven} J.~van Neerven, \emph{Stochastic Evolution Equations}, Internet Seminar lecture notes, 2007/08, Lecture~12: UMD-spaces. \url{https://ocw.tudelft.nl/wp-content/uploads/Lecture12.pdf}
+\bibitem{Petermichl} S.~Petermichl, \emph{Dyadic shifts and a logarithmic estimate for Hankel operators with matrix symbol}, C. R. Acad. Sci. Paris S\'er. I Math. \textbf{330} (2000), no.~6, 455--460. \url{https://doi.org/10.1016/s0764-4442(00)00162-2}
+\bibitem{TauCeti} The Tau Ceti Contributors, \emph{TauCeti}, Lean 4 library, directories \nolinkurl{TauCeti/Analysis/Normed/Operator/RBounded} and \nolinkurl{TauCeti/Analysis/Fourier/Haar}, \url{https://github.com/TauCetiProject/TauCeti}, revision \texttt{a89e8de}, 22 December 2026.
+\bibitem{TauCetiH} E.~Lorist, \emph{Roadmap: Hilbert transform and Littlewood--Paley theory}, TauCeti roadmaps, file \nolinkurl{TauCetiRoadmap/HilbertTransformAndLittlewoodPaleyTheory/README.md}, \url{https://github.com/TauCetiProject/TauCetiRoadmap}, revision \texttt{43adffb}, December 2026.
+\bibitem{TauCetiR} E.~Lorist, \emph{Roadmap: $R$-boundedness of operator families}, TauCeti roadmaps, file \nolinkurl{TauCetiRoadmap/RBoundedness/README.md}, \url{https://github.com/TauCetiProject/TauCetiRoadmap}, revision \texttt{43adffb}, December 2026.
+\bibitem{Weis} L.~Weis, \emph{Operator-valued Fourier multiplier theorems and maximal $L_p$-regularity}, Math. Ann. \textbf{319} (2001), no.~4, 735--758. \url{https://doi.org/10.1007/pl00004457}
+\end{thebibliography}
+
+\end{document}
